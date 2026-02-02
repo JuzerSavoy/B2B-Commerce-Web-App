@@ -1,0 +1,70 @@
+-- USERS TABLE
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(25) NOT NULL,
+    email VARCHAR(25) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('buyer', 'supplier', 'admin') NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- BUYERS TABLE
+CREATE TABLE buyers (
+    buyer_id INT PRIMARY KEY,       -- same as user_id
+    contact INT(10) NOT NULL,
+    address VARCHAR(255) NOT NULL,
+    FOREIGN KEY (buyer_id) REFERENCES users(user_id)
+);
+
+-- SUPPLIERS TABLE
+CREATE TABLE suppliers (
+    supplier_id INT PRIMARY KEY,    -- same as user_id
+    shop_name VARCHAR(100) NOT NULL,
+    gst_number VARCHAR(30) NOT NULL,
+    contact INT(10) NOT NULL,
+    address VARCHAR(255) NOT NULL,
+    approved TINYINT(1) DEFAULT 0,
+    FOREIGN KEY (supplier_id) REFERENCES users(user_id)
+);
+
+-- PRODUCTS TABLE
+CREATE TABLE products (
+    product_id INT AUTO_INCREMENT PRIMARY KEY,
+    supplier_id INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    price DECIMAL(10,2) NOT NULL,
+    stock INT NOT NULL,
+    image VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (supplier_id) REFERENCES suppliers(supplier_id)
+);
+
+-- ORDERS TABLE
+CREATE TABLE orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    buyer_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL,
+    total_price DECIMAL(10, 2) NOT NULL,
+    invoice_path VARCHAR(255),
+    payment_proof VARCHAR(255),
+    payment_status ENUM('Pending','Processing','Paid') DEFAULT 'Pending',
+    status ENUM('Pending','Shipped','Delivered') DEFAULT 'Pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (buyer_id) REFERENCES buyers(buyer_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+
+-- INQUIRIES TABLE
+CREATE TABLE inquiries (
+    inquiry_id INT AUTO_INCREMENT PRIMARY KEY,
+    buyer_id INT NOT NULL,
+    product_id INT NOT NULL,
+    message TEXT NOT NULL,
+    response TEXT,
+    read_status ENUM('read','unread') DEFAULT 'unread',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (buyer_id) REFERENCES buyers(buyer_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
