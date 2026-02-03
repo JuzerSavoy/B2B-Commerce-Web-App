@@ -13,9 +13,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     // Check if email already exists (Using Prepared Statement)
     $email_check_query = "SELECT email FROM users WHERE email = ?";
     $stmt = $conn->prepare($email_check_query);
-    if ($stmt === false) {
-        die("<p class='text-danger'>Database error (prepare failed): " . htmlspecialchars($conn->error) . "</p>");
-    }
     $stmt->bind_param("s", $email);
     $stmt->execute();
     $stmt->store_result();
@@ -26,14 +23,16 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
     $stmt->close();
 
-    // Insert user data securely
-    // Note: contact/address are stored in role-specific tables (buyers/suppliers).
-    $query = "INSERT INTO users (name, email, password, role)
+    // Insert user data securely (only basic info in users table)
+    $query = "INSERT INTO users (name, email, password, role) 
               VALUES (?, ?, ?, ?)";
     $stmt = $conn->prepare($query);
+    
+    // Check if prepare succeeded
     if ($stmt === false) {
-        die("<p class='text-danger'>Database error (prepare failed): " . htmlspecialchars($conn->error) . "</p>");
+        die("<p class='text-danger'>Error preparing statement: " . $conn->error . "</p>");
     }
+    
     $stmt->bind_param("ssss", $name, $email, $password, $role);
 
     if ($stmt->execute()) {
@@ -41,30 +40,40 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $stmt->close();
 
         if ($role == 'buyer') {
-            $buyer_query = "INSERT INTO buyers (user_id, contact_details, address) VALUES (?, ?, ?)";
+            $buyer_query = "INSERT INTO buyers (buyer_id, contact, address) VALUES (?, ?, ?)";
             $stmt = $conn->prepare($buyer_query);
+            
+            // Check if prepare succeeded
             if ($stmt === false) {
-                die("<p class='text-danger'>Database error (prepare failed): " . htmlspecialchars($conn->error) . "</p>");
+                die("<p class='text-danger'>Error preparing buyer statement: " . $conn->error . "</p>");
             }
+            
+            // Fixed: Use $user_id, $contact_details, $address instead of undefined variables
             $stmt->bind_param("iss", $user_id, $contact_details, $address);
             $stmt->execute();
+            $stmt->close();
             echo "<p class='text-success'>Buyer account created successfully! <a href='login.php'>Login here</a>.</p>";
+            
         } elseif ($role == 'supplier') {
             $shop_name = $_POST['shop_name'];
             $gst_number = $_POST['gst'];
             $products = isset($_POST['products']) ? implode(', ', $_POST['products']) : '';
 
-            $supplier_query = "INSERT INTO suppliers (user_id, shop_name, gst_number, address, products, contact_details) 
+            $supplier_query = "INSERT INTO suppliers (supplier_id, shop_name, gst_number, contact, address, products) 
                                VALUES (?, ?, ?, ?, ?, ?)";
             $stmt = $conn->prepare($supplier_query);
+            
+            // Check if prepare succeeded
             if ($stmt === false) {
-                die("<p class='text-danger'>Database error (prepare failed): " . htmlspecialchars($conn->error) . "</p>");
+                die("<p class='text-danger'>Error preparing supplier statement: " . $conn->error . "</p>");
             }
-            $stmt->bind_param("isssss", $user_id, $shop_name, $gst_number, $address, $products, $contact_details);
+            
+            // Fixed: Use $user_id, $contact_details instead of undefined variables
+            $stmt->bind_param("isssss", $user_id, $shop_name, $gst_number, $contact_details, $address, $products);
             $stmt->execute();
+            $stmt->close();
             echo "<p class='text-success'>Supplier account created! Awaiting admin approval.</p>";
         }
-        $stmt->close();
     } else {
         echo "<p class='text-danger'>Error creating user: " . $conn->error . "</p>";
     }
@@ -320,8 +329,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
           </div>
           <div class="alert alert-info">
             <strong>Admin Contact:</strong>
-            <p>Phone: 9344040562</p>
-            <p>Email: murtazacochin10@gmail.com</p>
+            <p>Phone: 8939994952</p>
+            <p>Email: juzersavoy10@gmail.com</p>
           </div>
         </div>
 
