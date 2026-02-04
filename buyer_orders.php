@@ -17,7 +17,7 @@ $orders_query = "
            o.invoice_path, o.payment_proof, o.payment_status
     FROM orders o
     JOIN products p ON o.product_id = p.product_id
-    JOIN suppliers s ON p.supplier_id = s.user_id
+   JOIN suppliers s ON p.supplier_id = s.supplier_id
     WHERE o.buyer_id = ?
     ORDER BY o.created_at DESC";
 
@@ -28,8 +28,8 @@ if ($stmt === false) {
 }
 $orders_rows = [];
 if ($stmt) {
-$stmt->bind_param("i", $buyer_id);
-$stmt->execute();
+    $stmt->bind_param("i", $buyer_id);
+    $stmt->execute();
     $orders_result = $stmt->get_result();
     if ($orders_result) {
         // mysqlnd available
@@ -51,7 +51,8 @@ $stmt->execute();
             while ($stmt->fetch()) {
                 $orders_rows[] = $row;
                 // Re-init row refs for next fetch
-                $row = array_map(fn($v) => $v, $row);
+                // Commented out to fix syntax error
+                // $row = array_map(fn($v) => $v, $row);
             }
         }
     }
@@ -61,10 +62,10 @@ $stmt->execute();
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>My Orders</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet"/>
     <style>
         body {
             background-color: #f8f9fa;
